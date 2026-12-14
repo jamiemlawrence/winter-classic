@@ -49,19 +49,20 @@
 .btn{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
 .btn.main{background:var(--yel);border-color:var(--yel);color:#141414}
 .btn.warn{background:var(--red);border-color:var(--red);color:#fff}
-.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:0 10px 12px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr) auto;gap:12px;align-items:end;margin:0 10px 12px}
 .ed .full{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .ed .full>div:first-child{flex:1 1 220px}
 .ed .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
 .ed .live{color:#cfcdc4;font-size:15px}
 .ed .live b{color:var(--yel);font-size:18px}
-@media(max-width:560px){.rline{grid-template-columns:minmax(0,1fr) auto}.rline .nums{grid-column:1/-1;order:3}.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed .go{grid-column:1/-1}}
+@media(max-width:560px){.rline{grid-template-columns:minmax(0,1fr) auto}.rline .nums{grid-column:1/-1;order:3}.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr)}.ed .go{grid-column:1/-1}}
 .stand{padding:20px 0 0}
 .aw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.aw{grid-template-columns:minmax(0,1fr)}}
 .awc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .awc h3{font-size:24px;padding:12px 14px;text-transform:uppercase;text-align:center}
 .awc.yellow h3{background:var(--yel);color:#141414}.awc.green h3{background:var(--grn);color:#fff}
+.awc.tanner h3{background:var(--beer);color:#000}.awc.tanner{grid-column:1/-1}
 .awc.polka h3{background:#fff;color:#141414;border-bottom:6px dotted var(--red)}.awc.white h3{background:#fff;color:#141414;border-bottom:1px solid var(--line)}
 .awr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line)}
 .awr:first-of-type{border-top:0}
@@ -99,7 +100,8 @@
   <h1>Winter Classic</h1>
   <p>[admin · check in at 6:30, score them when they roll back in]</p>
 </header>
-<div class="stats" aria-live="polite">
+<div class="stats">
+  <div class="timer"><span id="t-val">–</span><small id="t-lab">Until sundown</small></div>
   <div><span id="s-all">0</span><small>Checked in</small></div>
   <div><span id="s-out">0</span><small>On course</small></div>
   <div><span id="s-done">0</span><small>Scored</small></div>
@@ -166,6 +168,7 @@
   const { esc, fmt, pts, renderBoards } = WC;
   let riders = [], pw = "", filt = "all", q = "", openId = null, busy = false;
   try { pw = localStorage.getItem("wc-admin") || ""; } catch {}
+  WC.startTimer($("#t-val"), $("#t-lab"));
 
   // ---------- API ----------
   async function api(body) {
@@ -225,7 +228,7 @@
     const done = r.status === "done";
     return `<div class="row" data-id="${esc(r.id)}"><div class="rline">
       <div class="rname">${esc(r.name)}<span class="tag">${r.sex === "M" ? "Men" : "Women"}</span>${r.rookie ? '<span class="tag">New</span>' : ""}</div>
-      <span class="nums">${done ? `${fmt(r.miles)} mi · ${fmt(r.feet, 0)} ft · <b>${fmt(pts(r))} pts</b>` : '<span class="st out">On course</span>'}</span>
+      <span class="nums">${done ? `${fmt(r.miles)} mi · ${fmt(r.feet, 0)} ft${r.beers ? ` · ${fmt(r.beers, 1)} ${r.beers === 1 ? "beer" : "beers"}` : ""} · <b>${fmt(pts(r))} pts</b>` : '<span class="st out">On course</span>'}</span>
       <button class="btn ${done ? "" : "main"}" data-a="open">${done ? "Edit" : "Score"}</button>
     </div></div>`;
   }
@@ -234,6 +237,7 @@
     return `<form class="dark ed" data-ed="${esc(r.id)}" autocomplete="off">
       <div><label class="lab" for="e-mi">Miles</label><input type="number" id="e-mi" inputmode="decimal" step="0.01" min="0" value="${done ? r.miles : ""}" placeholder="0.0" required></div>
       <div><label class="lab" for="e-ft">Elevation (ft)</label><input type="number" id="e-ft" inputmode="numeric" step="1" min="0" value="${done ? r.feet : ""}" placeholder="0" required></div>
+      <div><label class="lab" for="e-br">Beers</label><input type="number" id="e-br" inputmode="decimal" step="0.5" min="0" max="50" value="${r.beers || ""}" placeholder="0"></div>
       <button class="go" type="submit">${done ? "Update score" : "Save score"}</button>
       <div class="full">
         <div><label class="lab" for="e-nm">Name</label><input type="text" id="e-nm" value="${esc(r.name)}" required></div>
@@ -261,7 +265,10 @@
       const x = a.find((y) => y.j === j && y.sex === sex);
       const pass = x.skipped.length ? `<span class="pass">Passed down from ${x.skipped.map((s) => `${esc(s.r.name)} (won ${esc(s.won)})`).join(", ")}</span>` : "";
       return `<div class="awr"><span class="cat">${sex === "M" ? "Men" : "Women"}</span><span>${x.winner ? `<span class="who">${esc(x.winner.name)}</span> <span class="val">· ${val(j, x.winner)}</span>` : '<span class="val">No eligible rider yet</span>'}</span>${pass}</div>`;
-    }).join("")}</div>`).join("");
+    }).join("")}</div>`).join("") + (() => {
+      const T = WC.TANNER, t = riders.filter(T.ok).sort((x, y) => T.v(y) - T.v(x) || y.miles - x.miles || x.name.localeCompare(y.name))[0];
+      return `<div class="awc tanner"><h3>${T.t}</h3><div class="awr"><span class="cat">Overall</span><span>${t ? `<span class="who">${esc(t.name)}</span> <span class="val">· ${fmt(t.beers, 1)} ${t.beers === 1 ? "beer" : "beers"}</span>` : '<span class="val">No beers logged yet</span>'}</span><span class="pass">Just for fun, so it doesn't count toward one jersey per rider.</span></div></div>`;
+    })();
   }
   function openRow(id) {
     openId = id; q = ""; $("#q").value = ""; filt = "all"; $$(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.f === "all"));
@@ -290,9 +297,9 @@
   $("#rows").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, r = riders.find((x) => x.id === f.dataset.ed); if (!r) return;
-    const miles = parseFloat($("#e-mi").value), feet = parseFloat($("#e-ft").value), name = clean($("#e-nm").value);
+    const miles = parseFloat($("#e-mi").value), feet = parseFloat($("#e-ft").value), name = clean($("#e-nm").value), beers = Math.max(0, Math.round((parseFloat($("#e-br").value) || 0) * 2) / 2);
     if (!(miles >= 0)) return $("#e-mi").focus(); if (!(feet >= 0)) return $("#e-ft").focus(); if (!name) return $("#e-nm").focus();
-    const nr = { ...r, name, sex: f.querySelector("input[name=e-sex]:checked").value, rookie: $("#e-rk").checked, miles, feet, status: "done", finished: r.finished || Date.now() };
+    const nr = { ...r, name, sex: f.querySelector("input[name=e-sex]:checked").value, rookie: $("#e-rk").checked, miles, feet, beers, status: "done", finished: r.finished || Date.now() };
     f.querySelector(".go").disabled = true;
     const ok = await save(nr, `${name}: ${fmt(pts(nr))} pts`);
     if (ok) { openId = null; render(); $("#q").focus(); } else f.querySelector(".go").disabled = false;
@@ -305,8 +312,8 @@
   // ---------- tools ----------
   $("#copyCsv").addEventListener("click", async () => {
     const cell = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v);
-    const rows = [["Name", "Category", "New rider", "Status", "Miles", "Elevation (ft)", "Elevation points", "Total points"].join(",")]
-      .concat([...riders].sort((a, b) => a.sex.localeCompare(b.sex) || pts(b) - pts(a)).map((r) => [cell(r.name), r.sex === "M" ? "Men" : "Women", r.rookie ? "Yes" : "No", r.status === "done" ? "Scored" : "On course", r.miles, r.feet, (r.feet / 100).toFixed(2), pts(r).toFixed(2)].join(",")));
+    const rows = [["Name", "Category", "New rider", "Status", "Miles", "Elevation (ft)", "Elevation points", "Total points", "Beers"].join(",")]
+      .concat([...riders].sort((a, b) => a.sex.localeCompare(b.sex) || pts(b) - pts(a)).map((r) => [cell(r.name), r.sex === "M" ? "Men" : "Women", r.rookie ? "Yes" : "No", r.status === "done" ? "Scored" : "On course", r.miles, r.feet, (r.feet / 100).toFixed(2), pts(r).toFixed(2), r.beers || 0].join(",")));
     try { await navigator.clipboard.writeText(rows.join("\n")); toast("Copied — paste into Google Sheets"); } catch { toast("Copy was blocked by the browser"); }
   });
   $("#resetOpen").addEventListener("click", () => { $("#resetBox").classList.toggle("on"); $("#resetTxt").focus(); });

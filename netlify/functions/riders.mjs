@@ -33,6 +33,8 @@ function clean(r) {
     status: r.status === "done" ? "done" : "out",
     miles: Math.round(num(r.miles, 1000) * 100) / 100,
     feet: Math.round(num(r.feet, 100000)),
+    beers: Math.round(num(r.beers, 50) * 2) / 2,
+    updated: Date.now(),
     checkedIn: num(r.checkedIn, 1e15) || Date.now(),
     finished: r.status === "done" ? num(r.finished, 1e15) || Date.now() : null,
   };
