@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Winter Classic · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-.dark{background:#141414;color:#f3f2ec;border-radius:14px;padding:16px}
+.dark{background:#111;color:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .dark label.lab{display:block;font-size:13px;color:#cfcdc4;margin-bottom:5px}
 .dark input[type=text],.dark input[type=number],.dark input[type=password],.dark input[type=search]{width:100%;min-height:48px;border-radius:9px;border:2px solid #3a3b36;background:#22231f;color:#fff;padding:8px 12px;font-size:18px}
 .dark input:focus{border-color:var(--yel);outline:0}
@@ -20,16 +20,16 @@
 .seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:-3px}
 .chk{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;white-space:nowrap}
 .chk input{width:22px;height:22px;accent-color:var(--yel)}
-.go{min-height:48px;border:0;border-radius:9px;background:var(--yel);color:#141414;font-weight:700;padding:0 22px;font-size:17px;white-space:nowrap}
+.go{min-height:48px;border:0;border-radius:9px;background:var(--yel);color:#000;font-weight:700;padding:0 22px;font-size:17px;white-space:nowrap}
 .go:disabled{opacity:.6}
 .note{font-size:14px;color:#cfcdc4;margin:10px 0 0}
 .note b{color:var(--yel)}
-#checkin{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:end}
+#checkin{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:end}
 @media(max-width:760px){#checkin{grid-template-columns:minmax(0,1fr) auto}#checkin .f-name{grid-column:1/-1}#checkin .go{grid-column:1/-1}}
 
 .roster{padding:30px 0 10px}
 .rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
-.rhead h2,.stand h2{font-size:32px;font-weight:800}
+.rhead h2,.stand h2{font-size:clamp(30px,4vw,40px)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -60,7 +60,7 @@
 .aw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.aw{grid-template-columns:minmax(0,1fr)}}
 .awc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.awc h3{font-size:22px;font-weight:800;padding:10px 14px}
+.awc h3{font-size:24px;padding:12px 14px;text-transform:uppercase;text-align:center}
 .awc.yellow h3{background:var(--yel);color:#141414}.awc.green h3{background:var(--grn);color:#fff}
 .awc.polka h3{background:#fff;color:#141414;border-bottom:6px dotted var(--red)}.awc.white h3{background:#fff;color:#141414;border-bottom:1px solid var(--line)}
 .awr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line)}
@@ -77,7 +77,7 @@
 .gate{position:fixed;inset:0;background:var(--yel);display:grid;place-items:center;padding:20px;z-index:20}
 .gate[hidden]{display:none}
 .gate form{width:min(420px,100%)}
-.gate h1{font-size:52px;font-weight:800;color:#141414;margin-bottom:14px}
+.gate h1{font-size:clamp(40px,10vw,64px);color:#000;margin-bottom:16px;text-transform:uppercase;text-align:center;letter-spacing:-.045em}
 .gate .err{color:#ff8a8f;min-height:1.5em;margin:8px 0 0;font-size:15px}
 </style>
 </head>
@@ -85,7 +85,7 @@
 
 <div class="gate" id="gate">
   <div style="width:min(420px,100%)">
-    <h1>Winter Classic admin</h1>
+    <h1>Winter Classic</h1>
     <form class="dark" id="loginForm">
       <label class="lab" for="pw">Admin password</label>
       <input type="password" id="pw" autocomplete="current-password" required>
@@ -95,21 +95,17 @@
   </div>
 </div>
 
-<header class="top">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <h1>Winter Classic · Admin</h1>
-        <p>Check riders in at 6:30, score them when they roll back in.</p>
-      </div>
-      <div class="stats" aria-live="polite">
-        <div><span id="s-all">0</span><small>Checked in</small></div>
-        <div><span id="s-out">0</span><small>On course</small></div>
-        <div><span id="s-done">0</span><small>Scored</small></div>
-        <a class="pill" href="/" target="_blank" rel="noopener">Public page ↗</a>
-      </div>
-    </div>
-
+<header class="band">
+  <h1>Winter Classic</h1>
+  <p>[admin · check in at 6:30, score them when they roll back in]</p>
+</header>
+<div class="stats" aria-live="polite">
+  <div><span id="s-all">0</span><small>Checked in</small></div>
+  <div><span id="s-out">0</span><small>On course</small></div>
+  <div><span id="s-done">0</span><small>Scored</small></div>
+  <a class="pill" href="/" target="_blank" rel="noopener">Public page ↗</a>
+</div>
+<div class="wrap">
     <form class="dark" id="checkin" autocomplete="off">
       <div class="f-name">
         <label class="lab" for="c-name">Rider name</label>
@@ -126,8 +122,7 @@
       <button class="go" id="c-btn" type="submit">Check in</button>
       <p class="note" id="c-note" style="grid-column:1/-1;margin:0">Checked-in riders show as <b>On course</b> and stay off the leaderboards until you score them.</p>
     </form>
-  </div>
-</header>
+</div>
 
 <main class="wrap">
   <section class="roster">

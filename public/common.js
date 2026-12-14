@@ -4,15 +4,12 @@ window.WC = (() => {
   const fmt = (n, d = 2) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d });
   const pts = (r) => Math.round((r.miles + r.feet / 100) * 100) / 100;
 
-  const shape = "M33 8h34q-17 14-34 0zM33 8 12 20 4 40l15 6 6-12v58h50V34l6 12 15-6-8-20L67 8q-17 14-34 0z";
-  const jersey = (fill, dots) =>
-    `<svg viewBox="0 0 100 100" aria-hidden="true">${dots ? `<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4.2" fill="#d6202a"/></pattern></defs><path d="${shape}" fill="#fff"/>` : ""}<path d="${shape}" fill="${fill}" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
   const JERSEYS = [
-    { k: "yellow", t: "Yellow jersey", s: "General classification · miles + elevation", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: () => true, svg: jersey("#f7d117") },
-    { k: "green", t: "Green jersey", s: "Most miles ridden", v: (r) => r.miles, tb: (r) => r.feet, u: "mi", d: 2, ok: () => true, svg: jersey("#1d8a4a") },
-    { k: "polka", t: "Polka dot jersey", s: "King & Queen of the Mountain", v: (r) => r.feet, tb: (r) => r.miles, u: "ft", d: 0, ok: () => true, svg: jersey("url(#dots)", true) },
-    { k: "white", t: "White jersey", s: "Best new rider · same points as yellow", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: (r) => r.rookie, svg: jersey("#ffffff") },
+    { k: "yellow", t: "Yellow jersey", s: "[best overall elevation + distance]", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: () => true },
+    { k: "green", t: "Green jersey", s: "[most miles]", v: (r) => r.miles, tb: (r) => r.feet, u: "mi", d: 2, ok: () => true },
+    { k: "polka", t: "Polka dot jersey", s: "[most elevation gain]", v: (r) => r.feet, tb: (r) => r.miles, u: "ft", d: 0, ok: () => true },
+    { k: "white", t: "White jersey", s: "[best first timers]", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: (r) => r.rookie },
   ];
 
   // Highest value wins; a tie goes to the tie-breaker (tb), then alphabetical.
@@ -39,22 +36,22 @@ window.WC = (() => {
 
   function list(j, finished, sex, top = 5) {
     const rs = ranked(j, finished, sex);
-    if (!rs.length) return `<p class="empty">${j.k === "white" ? "No new riders back yet" : "No riders back yet"}</p>`;
-    const lead = j.v(rs[0]);
-    return (
-      "<ol>" +
-      rs.slice(0, top).map((r, i) =>
-        `<li class="${i === 0 ? "lead" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="v">${fmt(j.v(r), j.d)} ${j.u}</span>${i === 1 ? `<span class="gap">${fmt(lead - j.v(r), j.d)} ${j.u} behind</span>` : ""}</li>`
-      ).join("") +
-      "</ol>" +
-      (rs.length > top ? `<p class="empty" style="padding:6px 0 0">+${rs.length - top} more</p>` : "")
-    );
+    if (!rs.length) return `<p class="empty">${j.k === "white" ? "No first timers back yet" : "No riders back yet"}</p>`;
+    const L = rs[0], mi = (r) => fmt(r.miles) + "mi", ft = (r) => fmt(r.feet, 0) + "ft";
+    const lead = j.u === "pts"
+      ? `<div class="big">${mi(L)}</div><div class="big">${ft(L)}</div><div class="sub">${fmt(pts(L))} pts</div>`
+      : `<div class="big">${fmt(j.v(L), j.d)}${j.u}</div>`;
+    const rest = rs.slice(1, top).map((r, i) =>
+      `<li><span class="who"><span class="rk">${i + 2}</span><span>${esc(r.name)}</span></span><span class="v">${fmt(j.v(r), j.d)}${j.u === "pts" ? " pts" : j.u}</span></li>`).join("");
+    return `<div class="ld"><div class="nm">${esc(L.name)}</div>${lead}</div>` +
+      (rest ? `<ol>${rest}</ol>` : "") +
+      (rs.length > top ? `<p class="empty" style="padding-top:6px;font-size:14px">+${rs.length - top} more</p>` : "");
   }
 
   function renderBoards(el, riders, top) {
     const done = riders.filter((r) => r.status === "done");
     el.innerHTML = JERSEYS.map((j) =>
-      `<article class="jer j-${j.k}"><div class="jh">${j.svg}<div><h2>${j.t}</h2><p>${j.s}</p></div></div><div class="cols"><div class="col"><h3>Men</h3>${list(j, done, "M", top)}</div><div class="col"><h3>Women</h3>${list(j, done, "F", top)}</div></div></article>`
+      `<article class="jer j-${j.k}"><div class="jh"><h2>${j.t}</h2><p>${j.s}</p></div><div class="cols"><div class="col"><div class="cat">[men]</div>${list(j, done, "M", top)}</div><div class="col"><div class="cat">[women]</div>${list(j, done, "F", top)}</div></div></article>`
     ).join("");
   }
 
