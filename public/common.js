@@ -9,14 +9,36 @@ window.WC = (() => {
     `<svg viewBox="0 0 100 100" aria-hidden="true">${dots ? `<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4.2" fill="#d6202a"/></pattern></defs><path d="${shape}" fill="#fff"/>` : ""}<path d="${shape}" fill="${fill}" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
   const JERSEYS = [
-    { k: "yellow", t: "Yellow jersey", s: "General classification · miles + elevation", v: pts, u: "pts", d: 2, ok: () => true, svg: jersey("#f7d117") },
-    { k: "green", t: "Green jersey", s: "Most miles ridden", v: (r) => r.miles, u: "mi", d: 2, ok: () => true, svg: jersey("#1d8a4a") },
-    { k: "polka", t: "Polka dot jersey", s: "King & Queen of the Mountain", v: (r) => r.feet, u: "ft", d: 0, ok: () => true, svg: jersey("url(#dots)", true) },
-    { k: "white", t: "White jersey", s: "Best new rider · same points as yellow", v: pts, u: "pts", d: 2, ok: (r) => r.rookie, svg: jersey("#ffffff") },
+    { k: "yellow", t: "Yellow jersey", s: "General classification · miles + elevation", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: () => true, svg: jersey("#f7d117") },
+    { k: "green", t: "Green jersey", s: "Most miles ridden", v: (r) => r.miles, tb: (r) => r.feet, u: "mi", d: 2, ok: () => true, svg: jersey("#1d8a4a") },
+    { k: "polka", t: "Polka dot jersey", s: "King & Queen of the Mountain", v: (r) => r.feet, tb: (r) => r.miles, u: "ft", d: 0, ok: () => true, svg: jersey("url(#dots)", true) },
+    { k: "white", t: "White jersey", s: "Best new rider · same points as yellow", v: pts, tb: (r) => r.miles, u: "pts", d: 2, ok: (r) => r.rookie, svg: jersey("#ffffff") },
   ];
 
+  // Highest value wins; a tie goes to the tie-breaker (tb), then alphabetical.
+  const r2 = (n) => Math.round(n * 100);
+  const cmp = (j) => (a, b) => r2(j.v(b)) - r2(j.v(a)) || j.tb(b) - j.tb(a) || a.name.localeCompare(b.name);
+  const ranked = (j, finished, sex) => finished.filter((r) => r.sex === sex && j.ok(r)).sort(cmp(j));
+
+  // One jersey per rider. Awarded in Tour order (Yellow, Green, Polka dot, White);
+  // if the leader already has a jersey, it passes to the next rider in line.
+  function awards(riders) {
+    const done = riders.filter((r) => r.status === "done"), out = [];
+    for (const sex of ["M", "F"]) {
+      const taken = new Map();
+      for (const j of JERSEYS) {
+        const list = ranked(j, done, sex);
+        const winner = list.find((r) => !taken.has(r.id)) || null;
+        const skipped = winner ? list.slice(0, list.indexOf(winner)) : list;
+        if (winner) taken.set(winner.id, j.t);
+        out.push({ j, sex, winner, skipped: skipped.map((r) => ({ r, won: taken.get(r.id) })) });
+      }
+    }
+    return out;
+  }
+
   function list(j, finished, sex, top = 5) {
-    const rs = finished.filter((r) => r.sex === sex && j.ok(r)).sort((a, b) => j.v(b) - j.v(a) || a.name.localeCompare(b.name));
+    const rs = ranked(j, finished, sex);
     if (!rs.length) return `<p class="empty">${j.k === "white" ? "No new riders back yet" : "No riders back yet"}</p>`;
     const lead = j.v(rs[0]);
     return (
@@ -42,5 +64,5 @@ window.WC = (() => {
     return (await res.json()).riders || [];
   }
 
-  return { esc, fmt, pts, renderBoards, fetchRiders };
+  return { esc, fmt, pts, renderBoards, fetchRiders, awards, JERSEYS };
 })();
