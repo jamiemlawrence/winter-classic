@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter Classic · Live leaderboard</title>
+<meta name="description" content="Live jersey standings for Team Best's Winter Classic at Cadence Cyclery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.course{padding:26px 0 0}
+.course h2{font-size:26px;font-weight:800;margin-bottom:10px}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+body.big .course,body.big .foot{display:none}
+body.big .jh h2{font-size:40px}
+body.big .col li{font-size:20px}body.big .col li.lead .nm{font-size:24px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <h1>Winter Classic</h1>
+      <p>Team Best · Saturday, December 19 · Cadence Cyclery</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><span id="s-out">0</span><small>On course</small></div>
+      <div><span id="s-done">0</span><small>Riders back</small></div>
+      <div><span id="s-miles">0</span><small>Miles ridden</small></div>
+      <div><span id="s-feet">0</span><small>Feet climbed</small></div>
+      <button class="pill" id="bigToggle" type="button">Big screen</button>
+    </div>
+  </div>
+</header>
+
+<main class="boards">
+  <div class="wrap">
+    <div class="grid" id="grid"><p class="empty">Loading standings…</p></div>
+    <section class="course" id="course" hidden>
+      <h2>Still out on course</h2>
+      <div class="names" id="outNames"></div>
+    </section>
+    <div class="foot"><span id="sync">Connecting…</span><span>Yellow &amp; White: 1 mile = 1 pt, 100 ft = 1 pt · Green: miles only · Polka dot: feet only</span></div>
+  </div>
+</main>
+
+<script src="/common.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const { fmt, renderBoards, fetchRiders } = WC;
+  let last = 0, lastJson = "";
+
+  function render(riders) {
+    const done = riders.filter((r) => r.status === "done");
+    const out = riders.filter((r) => r.status !== "done").sort((a, b) => a.name.localeCompare(b.name));
+    $("#s-out").textContent = out.length;
+    $("#s-done").textContent = done.length;
+    $("#s-miles").textContent = fmt(done.reduce((s, r) => s + r.miles, 0), 0);
+    $("#s-feet").textContent = fmt(done.reduce((s, r) => s + r.feet, 0), 0);
+    renderBoards($("#grid"), riders);
+    $("#course").hidden = !out.length;
+    $("#outNames").replaceChildren(...out.map((r) => { const s = document.createElement("span"); s.textContent = r.name; return s; }));
+  }
+
+  async function refresh() {
+    try {
+      const riders = await fetchRiders();
+      const j = JSON.stringify(riders);
+      if (j !== lastJson) { lastJson = j; render(riders); }
+      last = Date.now();
+    } catch {
+      $("#sync").textContent = "Can't reach the scoreboard right now — retrying…";
+    }
+  }
+  setInterval(() => {
+    if (last) { const s = Math.round((Date.now() - last) / 1000); $("#sync").textContent = `Live · updated ${s < 5 ? "just now" : s + "s ago"}`; }
+  }, 1000);
+  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  refresh();
+
+  function applyBig() { const on = location.hash === "#big-screen"; document.body.classList.toggle("big", on); $("#bigToggle").textContent = on ? "Exit big screen" : "Big screen"; }
+  $("#bigToggle").addEventListener("click", () => { location.hash = location.hash === "#big-screen" ? "" : "big-screen"; applyBig(); });
+  addEventListener("hashchange", applyBig); applyBig();
+}
+</script>
+</body>
+</html>

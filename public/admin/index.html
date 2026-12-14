@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Winter Classic · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.dark{background:#141414;color:#f3f2ec;border-radius:14px;padding:16px}
+.dark label.lab{display:block;font-size:13px;color:#cfcdc4;margin-bottom:5px}
+.dark input[type=text],.dark input[type=number],.dark input[type=password],.dark input[type=search]{width:100%;min-height:48px;border-radius:9px;border:2px solid #3a3b36;background:#22231f;color:#fff;padding:8px 12px;font-size:18px}
+.dark input:focus{border-color:var(--yel);outline:0}
+.seg{display:flex;border:2px solid #3a3b36;border-radius:9px;overflow:hidden;min-height:48px;width:max-content}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;padding:0 16px;height:44px;font-weight:600;cursor:pointer;color:#cfcdc4}
+.seg input:checked+span{background:var(--yel);color:#141414}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:-3px}
+.chk{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;white-space:nowrap}
+.chk input{width:22px;height:22px;accent-color:var(--yel)}
+.go{min-height:48px;border:0;border-radius:9px;background:var(--yel);color:#141414;font-weight:700;padding:0 22px;font-size:17px;white-space:nowrap}
+.go:disabled{opacity:.6}
+.note{font-size:14px;color:#cfcdc4;margin:10px 0 0}
+.note b{color:var(--yel)}
+#checkin{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:end}
+@media(max-width:760px){#checkin{grid-template-columns:minmax(0,1fr) auto}#checkin .f-name{grid-column:1/-1}#checkin .go{grid-column:1/-1}}
+
+.roster{padding:30px 0 10px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+.rhead h2,.stand h2{font-size:32px;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:8px 16px;font-size:20px;margin-bottom:12px}
+.search:focus{border-color:var(--ink);outline:0}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.rline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 14px}
+.rname{font-weight:600;font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--mute);vertical-align:2px}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st.out{background:light-dark(#fff3b8,#3a3310);color:light-dark(#6b5600,#f7d117)}
+.st.done{background:light-dark(#dff2e6,#12301f);color:light-dark(#11663a,#7fd6a3)}
+.nums{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;white-space:nowrap}
+.nums b{color:var(--ink)}
+.btn{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+.btn.main{background:var(--yel);border-color:var(--yel);color:#141414}
+.btn.warn{background:var(--red);border-color:var(--red);color:#fff}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:0 10px 12px}
+.ed .full{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.ed .full>div:first-child{flex:1 1 220px}
+.ed .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.ed .live{color:#cfcdc4;font-size:15px}
+.ed .live b{color:var(--yel);font-size:18px}
+@media(max-width:560px){.rline{grid-template-columns:minmax(0,1fr) auto}.rline .nums{grid-column:1/-1;order:3}.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed .go{grid-column:1/-1}}
+.stand{padding:20px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:26px}
+#resetBox{display:none;gap:8px;align-items:center}
+#resetBox.on{display:flex}
+#resetBox input{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 12px;width:150px;font-size:16px}
+
+.gate{position:fixed;inset:0;background:var(--yel);display:grid;place-items:center;padding:20px;z-index:20}
+.gate[hidden]{display:none}
+.gate form{width:min(420px,100%)}
+.gate h1{font-size:52px;font-weight:800;color:#141414;margin-bottom:14px}
+.gate .err{color:#ff8a8f;min-height:1.5em;margin:8px 0 0;font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div style="width:min(420px,100%)">
+    <h1>Winter Classic admin</h1>
+    <form class="dark" id="loginForm">
+      <label class="lab" for="pw">Admin password</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <button class="go" style="width:100%;margin-top:12px" type="submit">Unlock</button>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Winter Classic · Admin</h1>
+        <p>Check riders in at 6:30, score them when they roll back in.</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span id="s-all">0</span><small>Checked in</small></div>
+        <div><span id="s-out">0</span><small>On course</small></div>
+        <div><span id="s-done">0</span><small>Scored</small></div>
+        <a class="pill" href="/" target="_blank" rel="noopener">Public page ↗</a>
+      </div>
+    </div>
+
+    <form class="dark" id="checkin" autocomplete="off">
+      <div class="f-name">
+        <label class="lab" for="c-name">Rider name</label>
+        <input type="text" id="c-name" placeholder="First and last name" required>
+      </div>
+      <div>
+        <span class="lab" id="c-sexlab" style="display:block;font-size:13px;color:#cfcdc4;margin-bottom:5px">Category</span>
+        <div class="seg" role="radiogroup" aria-labelledby="c-sexlab">
+          <label><input type="radio" name="c-sex" value="M" checked><span>Men</span></label>
+          <label><input type="radio" name="c-sex" value="F"><span>Women</span></label>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="c-rookie"> First Team Best event</label>
+      <button class="go" id="c-btn" type="submit">Check in</button>
+      <p class="note" id="c-note" style="grid-column:1/-1;margin:0">Checked-in riders show as <b>On course</b> and stay off the leaderboards until you score them.</p>
+    </form>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="roster">
+    <div class="rhead">
+      <h2>Riders</h2>
+      <div class="chips">
+        <button class="chip" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" data-f="out" aria-pressed="false">On course</button>
+        <button class="chip" data-f="done" aria-pressed="false">Scored</button>
+      </div>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Search a name to score — press Enter to open it" aria-label="Search riders">
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <section class="stand">
+    <h2>Standings</h2>
+    <div class="boards" style="padding-top:14px"><div class="grid" id="grid"></div></div>
+  </section>
+
+  <div class="tools">
+    <button class="btn" id="copyCsv" type="button">Copy results as CSV</button>
+    <button class="btn" id="resetOpen" type="button">Reset for next year…</button>
+    <span id="resetBox"><input id="resetTxt" placeholder="Type RESET" aria-label="Type RESET to confirm"><button class="btn warn" id="resetGo" type="button">Erase all riders</button></span>
+    <button class="btn" id="logout" type="button">Lock</button>
+  </div>
+  <div class="foot"><span id="sync"></span><span>Points = miles + feet ÷ 100</span></div>
+</main>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+
+<script src="/common.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const { esc, fmt, pts, renderBoards } = WC;
+  let riders = [], pw = "", filt = "all", q = "", openId = null, busy = false;
+  try { pw = localStorage.getItem("wc-admin") || ""; } catch {}
+
+  // ---------- API ----------
+  async function api(body) {
+    const res = await fetch("/api/riders", { method: "POST", headers: { "content-type": "application/json", "x-admin-password": pw }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { lock("Password changed or expired — sign in again."); throw new Error("auth"); }
+    if (!res.ok) throw new Error(data.error || "Something went wrong");
+    riders = data.riders || riders;
+    $("#sync").textContent = "Saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return data;
+  }
+  async function save(r, msg) {
+    try { await api({ action: "upsert", rider: r }); render(); if (msg) toast(msg); return true; }
+    catch (e) { if (e.message !== "auth") toast("Couldn't save: " + e.message); return false; }
+  }
+
+  // ---------- login ----------
+  function lock(err) { pw = ""; try { localStorage.removeItem("wc-admin"); } catch {} $("#gate").hidden = false; $("#loginErr").textContent = err || ""; $("#pw").focus(); }
+  async function unlock(p) {
+    pw = p;
+    try {
+      await api({ action: "login" });
+      try { localStorage.setItem("wc-admin", p); } catch {}
+      $("#gate").hidden = true; render(); $("#c-name").focus();
+    } catch (e) { if (e.message !== "auth") $("#loginErr").textContent = e.message; else $("#loginErr").textContent = "Wrong password."; }
+  }
+  $("#loginForm").addEventListener("submit", (e) => { e.preventDefault(); unlock($("#pw").value); });
+  $("#logout").addEventListener("click", () => lock());
+  pw ? unlock(pw) : lock();
+
+  // ---------- toast ----------
+  let tt, undoFn = null;
+  function toast(m, undo) { $("#toastMsg").textContent = m; undoFn = undo || null; $("#toastUndo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), undo ? 7000 : 3000); }
+  $("#toastUndo").addEventListener("click", () => { undoFn && undoFn(); $("#toast").classList.remove("on"); });
+
+  // ---------- check-in ----------
+  const slug = (s) => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "rider") + "-" + Math.random().toString(36).slice(2, 7);
+  const clean = (s) => s.trim().replace(/\s+/g, " ");
+  $("#checkin").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = clean($("#c-name").value); if (!name) return;
+    const dupe = riders.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    if (dupe) { toast(`${dupe.name} is already checked in`); openRow(dupe.id); return; }
+    const sex = $("input[name=c-sex]:checked").value;
+    const r = { id: slug(name), name, sex, rookie: $("#c-rookie").checked, status: "out", miles: 0, feet: 0, checkedIn: Date.now() };
+    $("#c-btn").disabled = true;
+    if (await save(r, `${name} checked in`)) { $("#c-name").value = ""; $("#c-rookie").checked = false; }
+    $("#c-btn").disabled = false; $("#c-name").focus();
+  });
+
+  // ---------- roster ----------
+  const visible = () => riders
+    .filter((r) => (filt === "all" || r.status === filt) && (!q || r.name.toLowerCase().includes(q)))
+    .sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === "out" ? -1 : 1));
+
+  function rowHtml(r) {
+    const done = r.status === "done";
+    return `<div class="row" data-id="${esc(r.id)}"><div class="rline">
+      <div class="rname">${esc(r.name)}<span class="tag">${r.sex === "M" ? "Men" : "Women"}</span>${r.rookie ? '<span class="tag">New</span>' : ""}</div>
+      <span class="nums">${done ? `${fmt(r.miles)} mi · ${fmt(r.feet, 0)} ft · <b>${fmt(pts(r))} pts</b>` : '<span class="st out">On course</span>'}</span>
+      <button class="btn ${done ? "" : "main"}" data-a="open">${done ? "Edit" : "Score"}</button>
+    </div></div>`;
+  }
+  function editorHtml(r) {
+    const done = r.status === "done";
+    return `<form class="dark ed" data-ed="${esc(r.id)}" autocomplete="off">
+      <div><label class="lab" for="e-mi">Miles</label><input type="number" id="e-mi" inputmode="decimal" step="0.01" min="0" value="${done ? r.miles : ""}" placeholder="0.0" required></div>
+      <div><label class="lab" for="e-ft">Elevation (ft)</label><input type="number" id="e-ft" inputmode="numeric" step="1" min="0" value="${done ? r.feet : ""}" placeholder="0" required></div>
+      <button class="go" type="submit">${done ? "Update score" : "Save score"}</button>
+      <div class="full">
+        <div><label class="lab" for="e-nm">Name</label><input type="text" id="e-nm" value="${esc(r.name)}" required></div>
+        <div class="seg" role="radiogroup" aria-label="Category"><label><input type="radio" name="e-sex" value="M" ${r.sex === "M" ? "checked" : ""}><span>Men</span></label><label><input type="radio" name="e-sex" value="F" ${r.sex === "F" ? "checked" : ""}><span>Women</span></label></div>
+        <label class="chk"><input type="checkbox" id="e-rk" ${r.rookie ? "checked" : ""}> New rider</label>
+      </div>
+      <div class="acts"><span class="live">Points: <b id="e-pts">${done ? fmt(pts(r)) : "0"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap">${done ? '<button type="button" class="btn" data-a="reopen">Back to on course</button>' : ""}<button type="button" class="btn" data-a="del">Delete</button><button type="button" class="btn" data-a="close">Cancel</button></span></div>
+    </form>`;
+  }
+
+  function render() {
+    $("#s-all").textContent = riders.length;
+    $("#s-out").textContent = riders.filter((r) => r.status !== "done").length;
+    $("#s-done").textContent = riders.filter((r) => r.status === "done").length;
+    const v = visible();
+    $("#rows").innerHTML = v.length ? v.map(rowHtml).join("") : `<p class="empty" style="padding:14px">${riders.length ? "No riders match." : "No one checked in yet. Add riders above as they arrive."}</p>`;
+    if (openId) { const row = $(`.row[data-id="${CSS.escape(openId)}"]`); const r = riders.find((x) => x.id === openId); if (row && r) row.insertAdjacentHTML("beforeend", editorHtml(r)); else openId = null; }
+    renderBoards($("#grid"), riders, 5);
+  }
+  function openRow(id) {
+    openId = id; q = ""; $("#q").value = ""; filt = "all"; $$(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.f === "all"));
+    render();
+    const ed = $(`form[data-ed]`); if (ed) { ed.scrollIntoView({ behavior: "smooth", block: "center" }); $("#e-mi").focus({ preventScroll: true }); }
+  }
+
+  $("#rows").addEventListener("input", () => {
+    const mi = parseFloat($("#e-mi")?.value) || 0, ft = parseFloat($("#e-ft")?.value) || 0;
+    if ($("#e-pts")) $("#e-pts").textContent = fmt(pts({ miles: mi, feet: ft }));
+  });
+  let armed = null, armT;
+  $("#rows").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const id = b.closest(".row").dataset.id, r = riders.find((x) => x.id === id); if (!r) return;
+    const a = b.dataset.a;
+    if (a === "open") { openId === id ? (openId = null, render()) : openRow(id); }
+    else if (a === "close") { openId = null; render(); }
+    else if (a === "reopen") { openId = null; await save({ ...r, status: "out", miles: 0, feet: 0 }, `${r.name} moved back to on course`); }
+    else if (a === "del") {
+      if (armed !== b) { armed = b; b.textContent = "Tap again to delete"; b.classList.add("warn"); clearTimeout(armT); armT = setTimeout(() => { b.textContent = "Delete"; b.classList.remove("warn"); armed = null; }, 3000); return; }
+      armed = null;
+      try { await api({ action: "delete", id }); openId = null; render(); toast(`${r.name} removed`, () => save(r, `${r.name} restored`)); } catch (err) { if (err.message !== "auth") toast("Couldn't delete: " + err.message); }
+    }
+  });
+  $("#rows").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, r = riders.find((x) => x.id === f.dataset.ed); if (!r) return;
+    const miles = parseFloat($("#e-mi").value), feet = parseFloat($("#e-ft").value), name = clean($("#e-nm").value);
+    if (!(miles >= 0)) return $("#e-mi").focus(); if (!(feet >= 0)) return $("#e-ft").focus(); if (!name) return $("#e-nm").focus();
+    const nr = { ...r, name, sex: f.querySelector("input[name=e-sex]:checked").value, rookie: $("#e-rk").checked, miles, feet, status: "done", finished: r.finished || Date.now() };
+    f.querySelector(".go").disabled = true;
+    const ok = await save(nr, `${name}: ${fmt(pts(nr))} pts`);
+    if (ok) { openId = null; render(); $("#q").focus(); } else f.querySelector(".go").disabled = false;
+  });
+
+  $("#q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); openId = null; render(); });
+  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = visible(); if (v.length) openRow(v[0].id); } });
+  $$(".chip").forEach((c) => c.addEventListener("click", () => { filt = c.dataset.f; $$(".chip").forEach((x) => x.setAttribute("aria-pressed", x === c)); render(); }));
+
+  // ---------- tools ----------
+  $("#copyCsv").addEventListener("click", async () => {
+    const cell = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v);
+    const rows = [["Name", "Category", "New rider", "Status", "Miles", "Elevation (ft)", "Elevation points", "Total points"].join(",")]
+      .concat([...riders].sort((a, b) => a.sex.localeCompare(b.sex) || pts(b) - pts(a)).map((r) => [cell(r.name), r.sex === "M" ? "Men" : "Women", r.rookie ? "Yes" : "No", r.status === "done" ? "Scored" : "On course", r.miles, r.feet, (r.feet / 100).toFixed(2), pts(r).toFixed(2)].join(",")));
+    try { await navigator.clipboard.writeText(rows.join("\n")); toast("Copied — paste into Google Sheets"); } catch { toast("Copy was blocked by the browser"); }
+  });
+  $("#resetOpen").addEventListener("click", () => { $("#resetBox").classList.toggle("on"); $("#resetTxt").focus(); });
+  $("#resetGo").addEventListener("click", async () => {
+    if ($("#resetTxt").value.trim() !== "RESET") { toast("Type RESET to confirm"); return; }
+    try { await api({ action: "reset", confirm: "RESET" }); $("#resetTxt").value = ""; $("#resetBox").classList.remove("on"); render(); toast("All riders erased"); } catch (e) { if (e.message !== "auth") toast(e.message); }
+  });
+
+  // pick up changes from a second admin phone, without disturbing an open editor
+  setInterval(async () => {
+    if (!pw || openId || document.hidden || $("#c-name").value) return;
+    try { riders = await WC.fetchRiders(); render(); } catch {}
+  }, 20000);
+}
+</script>
+</body>
+</html>
