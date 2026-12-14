@@ -57,6 +57,18 @@
 .ed .live b{color:var(--yel);font-size:18px}
 @media(max-width:560px){.rline{grid-template-columns:minmax(0,1fr) auto}.rline .nums{grid-column:1/-1;order:3}.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed .go{grid-column:1/-1}}
 .stand{padding:20px 0 0}
+.aw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.aw{grid-template-columns:minmax(0,1fr)}}
+.awc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.awc h3{font-size:22px;font-weight:800;padding:10px 14px}
+.awc.yellow h3{background:var(--yel);color:#141414}.awc.green h3{background:var(--grn);color:#fff}
+.awc.polka h3{background:#fff;color:#141414;border-bottom:6px dotted var(--red)}.awc.white h3{background:#fff;color:#141414;border-bottom:1px solid var(--line)}
+.awr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 10px;padding:10px 14px;border-top:1px solid var(--line)}
+.awr:first-of-type{border-top:0}
+.awr .cat{color:var(--mute);font-weight:600}
+.awr .who{font-weight:700;font-size:18px}
+.awr .val{color:var(--mute);font-weight:500;font-size:15px}
+.awr .pass{grid-column:2;font-size:13px;color:var(--mute)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:26px}
 #resetBox{display:none;gap:8px;align-items:center}
 #resetBox.on{display:flex}
@@ -129,6 +141,12 @@
     </div>
     <input class="search" id="q" type="search" placeholder="Search a name to score — press Enter to open it" aria-label="Search riders">
     <div class="rows" id="rows"></div>
+  </section>
+
+  <section class="stand">
+    <h2>Award winners</h2>
+    <p style="margin:6px 0 14px;color:var(--mute)">One jersey per rider. Jerseys are awarded in order (Yellow, Green, Polka dot, White). If the leader already won one, the next rider in line gets it.</p>
+    <div class="aw" id="awards"></div>
   </section>
 
   <section class="stand">
@@ -239,6 +257,16 @@
     $("#rows").innerHTML = v.length ? v.map(rowHtml).join("") : `<p class="empty" style="padding:14px">${riders.length ? "No riders match." : "No one checked in yet. Add riders above as they arrive."}</p>`;
     if (openId) { const row = $(`.row[data-id="${CSS.escape(openId)}"]`); const r = riders.find((x) => x.id === openId); if (row && r) row.insertAdjacentHTML("beforeend", editorHtml(r)); else openId = null; }
     renderBoards($("#grid"), riders, 5);
+    renderAwards();
+  }
+  function renderAwards() {
+    const a = WC.awards(riders);
+    const val = (j, r) => `${fmt(j.v(r), j.d)} ${j.u}`;
+    $("#awards").innerHTML = WC.JERSEYS.map((j) => `<div class="awc ${j.k}"><h3>${j.t}</h3>${["M", "F"].map((sex) => {
+      const x = a.find((y) => y.j === j && y.sex === sex);
+      const pass = x.skipped.length ? `<span class="pass">Passed down from ${x.skipped.map((s) => `${esc(s.r.name)} (won ${esc(s.won)})`).join(", ")}</span>` : "";
+      return `<div class="awr"><span class="cat">${sex === "M" ? "Men" : "Women"}</span><span>${x.winner ? `<span class="who">${esc(x.winner.name)}</span> <span class="val">· ${val(j, x.winner)}</span>` : '<span class="val">No eligible rider yet</span>'}</span>${pass}</div>`;
+    }).join("")}</div>`).join("");
   }
   function openRow(id) {
     openId = id; q = ""; $("#q").value = ""; filt = "all"; $$(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.f === "all"));
